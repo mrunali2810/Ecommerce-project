@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopSphere - Profile</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; }
+        body { height:100vh; display:flex; justify-content:center; align-items:center; background:linear-gradient(135deg,#0f172a,#2563eb); }
+        .container { background:white; padding:30px; border-radius:15px; width:400px; box-shadow:0 10px 25px rgba(0,0,0,0.3); }
+        h2 { text-align:center; margin-bottom:20px; color:#1e293b; }
+        p { margin:10px 0; color:#475569; }
+        input { width:100%; padding:12px; margin:8px 0; border:1px solid #cbd5e1; border-radius:8px; }
+        .btn { width:100%; padding:12px; border:none; border-radius:8px; cursor:pointer; font-size:15px; margin-top:10px; }
+        .btn-update { background:#2563eb; color:white; }
+        .btn-delete { background:#dc2626; color:white; }
+        .btn-back   { background:#64748b; color:white; margin-bottom:10px; }
+        .msg { text-align:center; margin-top:10px; font-size:14px; color:green; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>👤 Profile</h2>
+    <p id="info-name"></p>
+    <p id="info-email"></p>
+    <hr style="margin:15px 0">
+    <input type="text"     id="new-name"     placeholder="Update Name">
+    <input type="password" id="new-password" placeholder="Update Password">
+    <button class="btn btn-back"   onclick="window.location.href='/products-page'">← Back</button>
+    <button class="btn btn-update" onclick="updateProfile()">Update Profile</button>
+    <button class="btn btn-delete" onclick="deleteAccount()">Delete Account</button>
+    <p class="msg" id="msg"></p>
+</div>
+<script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/';
+
+    async function loadProfile() {
+        const res = await fetch('/profile', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        document.getElementById('info-name').textContent  = 'Name: ' + data.name;
+        document.getElementById('info-email').textContent = 'Email: ' + data.email;
+    }
+
+    async function updateProfile() {
+        const name     = document.getElementById('new-name').value.trim();
+        const password = document.getElementById('new-password').value.trim();
+        const body = {};
+        if (name)     body.name = name;
+        if (password) body.password = password;
+        const res = await fetch('/profile/update', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        document.getElementById('msg').textContent = res.ok ? 'Updated successfully!' : (data.error || 'Update failed');
+    }
+
+    async function deleteAccount() {
+        if (!confirm('Are you sure you want to delete your account?')) return;
+        const res = await fetch('/account/delete', { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
+        if (res.ok) { localStorage.clear(); window.location.href = '/'; }
+    }
+
+    loadProfile();
+</script>
+</body>
+</html>

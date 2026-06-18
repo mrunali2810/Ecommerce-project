@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopSphere Login</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; }
+        body { height:100vh; display:flex; justify-content:center; align-items:center; background:linear-gradient(135deg,#0f172a,#2563eb); }
+        .container { width:400px; background:white; padding:30px; border-radius:15px; box-shadow:0 10px 25px rgba(124,9,9,0.3); }
+        h2 { text-align:center; margin-bottom:20px; color:#1e293b; }
+        input { width:100%; padding:12px; margin:10px 0; border:1px solid #5e0707; border-radius:8px; font-size:14px; }
+        button { width:100%; padding:12px; background:#2563eb; color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px; }
+        button:hover { background:#1d4ed8; }
+        p { text-align:center; margin-top:15px; font-size:14px; color:#64748b; }
+        a { color:#2563eb; cursor:pointer; text-decoration:none; }
+        .error { color:#dc2626; font-size:13px; text-align:center; margin-top:8px; display:none; }
+        .success { color:#16a34a; font-size:13px; text-align:center; margin-top:8px; display:none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Welcome Back</h2>
+    <input type="email" id="email" placeholder="Enter Email" required>
+    <input type="password" id="password" placeholder="Enter Password" required>
+    <button onclick="login()">Login</button>
+    <div class="error" id="error-msg"></div>
+    <div class="success" id="success-msg"></div>
+    <p>Don't have an account? <a href="/register-page">Register</a></p>
+</div>
+
+<script>
+    async function login() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const errorMsg = document.getElementById('error-msg');
+        const successMsg = document.getElementById('success-msg');
+
+        errorMsg.style.display = 'none';
+        successMsg.style.display = 'none';
+
+        try {
+            const res = await fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                localStorage.setItem('token', data.token);
+                successMsg.textContent = 'Login successful! Redirecting...';
+                successMsg.style.display = 'block';
+                setTimeout(() => window.location.href = '/products-page', 1000);
+            } else {
+                errorMsg.textContent = data.error || 'Login failed';
+                errorMsg.style.display = 'block';
+            }
+        } catch (err) {
+            errorMsg.textContent = 'Server error. Please try again.';
+            errorMsg.style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>

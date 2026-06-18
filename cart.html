@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopSphere - Cart</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; }
+        body { background:#f1f5f9; padding:30px; }
+        h2 { margin-bottom:20px; color:#1e293b; }
+        .back { margin-bottom:20px; }
+        .back button { padding:8px 16px; background:#64748b; color:white; border:none; border-radius:6px; cursor:pointer; }
+        .item { background:white; padding:20px; border-radius:10px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+        .item h3 { color:#1e293b; }
+        .item p { color:#64748b; font-size:14px; }
+        .item button { padding:8px 14px; background:#dc2626; color:white; border:none; border-radius:6px; cursor:pointer; }
+        .total { font-size:20px; font-weight:bold; color:#1e293b; margin:20px 0; }
+        .place-order { padding:14px 30px; background:#16a34a; color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px; }
+        .place-order:hover { background:#15803d; }
+    </style>
+</head>
+<body>
+    <div class="back"><button onclick="window.location.href='/products-page'">← Back to Products</button></div>
+    <h2>🛒 Your Cart</h2>
+    <div id="cart-items"><p>Loading...</p></div>
+    <div class="total" id="total"></div>
+    <button class="place-order" id="place-btn" style="display:none" onclick="placeOrder()">Place Order</button>
+
+<script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/';
+
+    async function loadCart() {
+        const res = await fetch('/cart', { headers: { 'Authorization': 'Bearer ' + token } });
+        const items = await res.json();
+        const container = document.getElementById('cart-items');
+        if (!items.length) { container.innerHTML = '<p>Your cart is empty.</p>'; return; }
+
+        let total = 0;
+        container.innerHTML = items.map(item => {
+            const subtotal = item.quantity * item.product.price;
+            total += subtotal;
+            return `
+                <div class="item">
+                    <div>
+                        <h3>${item.product.name}</h3>
+                        <p>Qty: ${item.quantity} × ₹${item.product.price} = ₹${subtotal}</p>
+                    </div>
+                    <button onclick="removeItem(${item.id})">Remove</button>
+                </div>`;
+        }).join('');
+
+        document.getElementById('total').textContent = 'Total: ₹' + total;
+        document.getElementById('place-btn').style.display = 'inline-block';
+    }
+
+    async function removeItem(id) {
+        await fetch('/cart/remove/' + id, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
+        loadCart();
+    }
+
+    async function placeOrder() {
+        const res = await fetch('/orders/place', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (res.ok) window.location.href = '/orders-page';
+        else alert(data.error || 'Failed to place order');
+    }
+
+    loadCart();
+</script>
+</body>
+</html>
